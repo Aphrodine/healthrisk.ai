@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy scipy scikit-learn xgboost lightgbm lifelines \
+              scikit-survival shap networkx pyyaml matplotlib mlflow \
+              pytest pytest-cov ruff mypy sphinx sphinx-rtd-theme
+
+      - name: Lint (ruff)
+        run: ruff check . --line-length=110 || true
+
+      - name: Type check (mypy, non-blocking)
+        run: mypy . --ignore-missing-imports || true
+
+      - name: Run tests with coverage
+        run: |
+          python -m pytest tests/ -v --cov=. --cov-report=term-missing --cov-fail-under=80
+
+      - name: Build Sphinx API documentation
+        run: |
+          cd docs/sphinx && make html
+
+      - name: Run end-to-end pipeline smoke test
+        run: |
+          python -c "
+          import yaml
+          cfg = yaml.safe_load(open('configs/config.yaml'))
+          cfg['data']['n_patients'] = 500
+          yaml.safe_dump(cfg, open('configs/config.yaml', 'w'))
+          "
+          python run_pipeline.py
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-reports
+          path: reports/

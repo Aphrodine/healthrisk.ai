@@ -1,0 +1,27 @@
+[project]
+name = "healthrisk-ai"
+version = "1.0.0"
+description = "Dual-domain AI system embedding healthcare intelligence into financial risk models for health insurance, hospital credit risk, and pharmaceutical portfolio analytics."
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "scikit-learn>=1.3",
+    "xgboost>=2.0",
+    "lightgbm>=4.0",
+    "lifelines>=0.27",
+    "scikit-survival>=0.22",
+    "shap>=0.44",
+    "networkx>=3.0",
+    "pyyaml>=6.0",
+    "matplotlib>=3.7",
+    "mlflow>=2.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,16 @@
+services:
+  healthrisk-ai:
+    build: .
+    image: healthrisk-ai:latest
+    container_name: healthrisk-ai-pipeline
+    volumes:
+      - ./reports:/app/reports
+      - ./artifacts:/app/artifacts
+      - ./docs/model_cards:/app/docs/model_cards
+    command: ["python", "run_pipeline.py"]
+
+  healthrisk-ai-tests:
+    build: .
+    image: healthrisk-ai:latest
+    container_name: healthrisk-ai-tests
+    command: ["python", "-m", "pytest", "tests/", "-v", "--cov=.", "--cov-report=term-missing"]

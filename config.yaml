@@ -1,0 +1,71 @@
+# HealthRisk AI — master configuration
+# NOTE: Real MIMIC-IV / ClinicalTrials.gov / FDA FAERS access requires credentialed
+# agreements (PhysioNet DUA + CITI training) that are outside the scope of an automated
+# environment. This config supports two modes:
+#   mode: synthetic  -> generates realistic synthetic cohorts locally (default, always works)
+#   mode: live       -> pulls from real APIs using credentials in .env (requires manual setup)
+
+data:
+  mode: synthetic
+  random_seed: 42
+  n_patients: 20000
+  n_hospitals: 15
+  n_pharma_companies: 20
+  n_insurance_members: 50000
+
+sources:
+  mimic_iv:
+    physionet_url: "https://physionet.org/content/mimiciv/"
+    requires: "credentialed_access"
+  who_gho:
+    api_url: "https://ghoapi.azureedge.net/api/"
+    requires: "open"
+  clinicaltrials_gov:
+    api_url: "https://clinicaltrials.gov/api/v2/studies"
+    requires: "open"
+  openfda_faers:
+    api_url: "https://api.fda.gov/drug/event.json"
+    requires: "open"
+  cdc_wonder:
+    api_url: "https://wonder.cdc.gov/"
+    requires: "open"
+
+paths:
+  raw_dir: "artifacts/data/raw"
+  processed_dir: "artifacts/data/processed"
+  features_dir: "artifacts/data/features"
+  models_dir: "artifacts/models"
+  reports_dir: "reports"
+
+models:
+  xgboost:
+    objective: "tweedie"
+    tweedie_variance_power: 1.5
+    learning_rate: 0.03
+    max_depth: 6
+    min_child_weight: 50
+    subsample: 0.8
+    colsample_bytree: 0.7
+    n_estimators: 400
+  lightgbm:
+    objective: "tweedie"
+    learning_rate: 0.03
+    max_depth: 7
+    num_leaves: 63
+    n_estimators: 400
+  survival:
+    cox_penalizer: 0.1
+  ensemble:
+    meta_learner: "ridge"
+    cv_folds: 5
+
+simulation:
+  starting_capital_m: 500
+  insurance_book_m: 150
+  hospital_bond_m: 150
+  pharma_equity_m: 100
+  credit_facility_m: 100
+  n_quarters: 40
+  n_hospitals: 15
+  n_pharma_stocks: 20
+  n_insurance_members: 50000
